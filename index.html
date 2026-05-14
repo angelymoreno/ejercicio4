@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Regresión + F de Fisher</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#eef2f7;
+}
+
+.header{
+background:#0f2d4a;
+color:white;
+padding:20px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+
+.container{padding:20px;}
+
+.card{
+background:white;
+padding:20px;
+margin-top:20px;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,0.08);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+th{
+background:#1f4e79;
+color:white;
+}
+
+button{
+padding:12px;
+background:#1f4e79;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+button:hover{background:#163a5c;}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+📊 REGRESIÓN LINEAL + F DE FISHER
+</div>
+
+<div class="container">
+
+<div class="card">
+<h3>📌 Hipótesis</h3>
+<p><b>H0:</b> b = 0 (no hay relación entre X e Y)</p>
+<p><b>H1:</b> b ≠ 0 (sí hay relación)</p>
+</div>
+
+<div class="card">
+<h3>📊 Datos</h3>
+<table>
+<tr><th>X (Horas)</th><th>Y (Pedidos)</th></tr>
+<tr><td>1</td><td>40</td></tr>
+<tr><td>2</td><td>42</td></tr>
+<tr><td>3</td><td>45</td></tr>
+<tr><td>4</td><td>50</td></tr>
+<tr><td>5</td><td>52</td></tr>
+<tr><td>6</td><td>55</td></tr>
+<tr><td>7</td><td>58</td></tr>
+<tr><td>8</td><td>60</td></tr>
+</table>
+
+<button onclick="calcular()">Calcular Regresión</button>
+</div>
+
+<div class="card hidden" id="res">
+<h3>📌 Resultados</h3>
+<div id="txt"></div>
+</div>
+
+<div class="card hidden" id="grafica">
+<h3>📈 Regresión</h3>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<script>
+let chart;
+
+function calcular(){
+
+let X=[1,2,3,4,5,6,7,8];
+let Y=[40,42,45,50,52,55,58,60];
+
+let n=X.length;
+
+let meanX=X.reduce((a,b)=>a+b)/n;
+let meanY=Y.reduce((a,b)=>a+b)/n;
+
+// pendiente b
+let num=0, den=0;
+
+for(let i=0;i<n;i++){
+num += (X[i]-meanX)*(Y[i]-meanY);
+den += Math.pow(X[i]-meanX,2);
+}
+
+let b=num/den;
+let a=meanY-b*meanX;
+
+// predicción
+let Yhat=X.map(x=>a+b*x);
+
+// SSR y SSE
+let SSR=0, SSE=0;
+
+for(let i=0;i<n;i++){
+SSR += Math.pow(Yhat[i]-meanY,2);
+SSE += Math.pow(Y[i]-Yhat[i],2);
+}
+
+let MSR = SSR/1;
+let MSE = SSE/(n-2);
+
+let F = MSR/MSE;
+
+let R2 = SSR/(SSR+SSE);
+
+let decision = (F>5.32)
+? "✔ Se rechaza H0 → Sí hay relación entre capacitación y desempeño"
+: "❌ No se rechaza H0";
+
+txt.innerHTML=
+"<b>Ecuación:</b> Y = "+a.toFixed(2)+" + "+b.toFixed(2)+"X<br>"+
+"<b>F:</b> "+F.toFixed(2)+"<br>"+
+"<b>R²:</b> "+R2.toFixed(3)+"<br><br>"+
+decision;
+
+document.getElementById("res").style.display="block";
+document.getElementById("grafica").style.display="block";
+
+if(chart) chart.destroy();
+
+chart=new Chart(document.getElementById("chart"),{
+type:"line",
+data:{
+labels:X,
+datasets:[
+{
+label:"Real",
+data:Y,
+borderColor:"blue",
+fill:false
+},
+{
+label:"Regresión",
+data:Yhat,
+borderColor:"red",
+fill:false
+}
+]
+}
+});
+}
+</script>
+
+</body>
+</html>
+
